@@ -2739,6 +2739,10 @@ add('bd3','um','うたもん使い','gold',3,'3しゅるいのうたもんを �
 add('bd10','um','うたもんの達人','crown',4,'10しゅるいのうたもんを きわめる',()=>[maxSp().size,10]);
 add('bdall','um','きずなマスター','rainbow',5,'ぜんぶのうたもんを きわめる',()=>[maxSp().size,GEN.length+SPECIALS.length+XSP.length]);
 TL.forEach(t=>TM[t.id]=t);
+/* 百首の陰陽師：読みこみの さいしょから しゅるいと 名前を 知っておく（これが ないと、陰陽師を もっている子は ひらいた とたんに 止まる） */
+SP.omyoB={c:null,kind:'u',pre:'omyoB',col:'#c9a227',k5:1}; SP.omyoW={c:null,kind:'u',pre:'omyoW',col:'#5b2a8c',k5:1};
+NM.omyoB=Object.assign(L4('てんきゅうのたまご','ちびうらない','ほしよみ','百歌の陰陽師・天照','陰陽師・天照'),{legw:'ひかりふだ'});
+NM.omyoW=Object.assign(L4('よいやみのたまご','ちびかげふだ','おにびよみ','百歌の陰陽師・月読','陰陽師・月読'),{legw:'むらさきふだ'});
 const THR={g:[0,100,400,1000],d:[0,300,1200,3000],l:[0,400,1600,4000],s:[0,500,2000,5000],o:[0,600,2400,6000],z:[0,800,3200,8000],u:[0,800,3200,8000]};
 const THR_OLD={g:[0,100,400,1000],l:[0,200,800,2000],d:[0,200,800,2000],s:[0,300,1000,2500],z:[0,500,1500,3500],o:[0,300,1000,2500]};
 const KLAB={g:'',l:'伝説',d:'ダーク',s:'シークレット',z:'究極',o:'伝説',u:'究極'};
@@ -4646,7 +4650,7 @@ function p17TopHTML(){ const open=p17Open(), H=p17S();
     +(open?'<span class="p17sub">100首の中から 20まい。何回でも けいけんちが もらえる！</span><div class="p17btns"><button type="button" class="p17go" data-p17go="0"><b>表</b><small>ベスト '+fmtT(H.t)+'</small></button><button type="button" class="p17go ura" data-p17go="1"><b>裏</b><small>ベスト '+fmtT(H.u)+'</small></button></div>'
       :'<span class="p17sub">🔒 ひらくと、けいけんちが いちばん もらえる！<br>表と裏の タイムアタックで 5色ぜんぶ '+TD_T+'秒切り（'+p17Left()+'）</span><button type="button" class="p17go lockb" data-p17lock><b>ひらく 条件を 見る</b></button>')
     +'</div></div>'; }
-function p17Top(){ try{ const el=$('#playTop'); if(!el) return; const old=el.querySelector('.p17top'); if(old) old.remove(); const pg=el.querySelector('.hpg'); if(pg) pg.insertAdjacentHTML('afterend',p17TopHTML()); else el.insertAdjacentHTML('afterbegin',p17TopHTML()); }catch(e){} }
+function p17Top(){ try{ const el=$('#playTop'); if(!el) return; const old=el.querySelector('.p17top'); if(old) old.remove(); if(!p17Open()) return; /* 表と裏 5色ぜんぶ 30秒を切るまでは 出さない */ const pg=el.querySelector('.hpg'); if(pg) pg.insertAdjacentHTML('afterend',p17TopHTML()); else el.insertAdjacentHTML('afterbegin',p17TopHTML()); }catch(e){} }
 { const _rt=renderPlayTop; renderPlayTop=function(){ const r=_rt.apply(this,arguments); p17Top(); return r; }; }
 document.addEventListener('click',e=>{ const t=e.target; if(!t.closest) return; const g=t.closest('[data-p17go]'); if(g){ e.stopPropagation(); snd('flip'); p17Start(g.dataset.p17go==='1'); return; }
   if(t.closest('[data-p17lock]')){ e.stopPropagation(); p17LockModal(); } },true);
