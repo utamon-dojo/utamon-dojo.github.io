@@ -2772,7 +2772,7 @@ function um(){ st.um=st.um||{}; const u=st.um; u.mons=u.mons||[]; if(u.act==null
   if(!Array.isArray(u.subs)){ u.subs=(u.sub!=null&&u.sub>=0)?[u.sub]:[]; delete u.sub; }
   return u; }
 function monKey(m){ if(SP[m.sp].kind!=='g') return (SP[m.sp].k5&&m.wk&&m.s>=1&&m.s<2)?'legw':LKEYS[Math.floor(m.s)]; if(m.s<2) return GKEYS[m.s]; return (m.s===2?'youth_':'adult_')+(m.s===2?m.br:(m.br==='cute'?'beauty':'cool')); }
-const shOn=m=>!!(m.shiny||m.sv)&&!(SP[m.sp]&&SP[m.sp].k5);
+const shOn=m=>(m.shiny?!m.nv:!!m.sv)&&!(SP[m.sp]&&SP[m.sp].k5);
 const monImg=m=>(m.mys&&m.s===0)?(m.mys==='sh'?UMIMG.shegg:UMIMG.mystery):UMIMG[imgKey(m.sp,monKey(m))];
 const monName=m=>(m.mys&&m.s===0)?(m.mys==='sh'?'きらめきたまご':'ふしぎなたまご'):NM[m.sp][monKey(m)];
 const monStage=m=>SP[m.sp].k5?['たまご','第1段階','第2段階','第3段階','最終段階'][Math.floor(m.s)+((m.s>=2||m.wk)?1:0)]:(SP[m.sp].kind==='g'?UMSG:UMSL)[m.s], monThr=m=>THR[SP[m.sp].kind];
@@ -3058,7 +3058,7 @@ function seatInto(box,cp){ if(!box) return; const u=um(), m=actMon();
     +(bondOn?'<div class="hearts">'+[0,1,2,3,4].map(i=>'<i class="'+(i<hearts(m)?'on':'')+'">❤</i>').join('')+'</div>':'')
     +'<div class="bar'+(bondOn?' bond':'')+'"><i style="width:'+(ratio*100)+'%"></i></div><span class="sub">'+(m.gate?esc(shMsg(m)):m.pend?'進化できる！ タップしてね':m.max?'きわめた！ さいごまで育てたよ':bondOn?'きずなを育てよう：きわめるまで あと '+(nx-m.xp):nx?(m.s===0?'うまれるまで':'つぎの進化まで')+' あと '+(nx-m.xp):'')+'</span>'
     +(m.pend?'<button class="btn fill" type="button" data-ptap>進化させる！</button>':'')+(m.gate?'<button class="btn fill shbtn" type="button" data-shk="'+u.act+'">'+icI('shinka','shbi')+'しんかテスト</button>':'')
-    +(!cp&&m.s>0&&u.shiny.includes(m.sp)&&!m.shiny?'<button class="btn pswap" type="button" data-psv>'+(m.sv?'ふつうの色にもどす':'✦色ちがいで表示する')+'</button>':'')
+    +(!cp&&m.s>0&&u.shiny.includes(m.sp)&&!m.shiny?'<button class="btn pswap" type="button" data-psv>'+(m.sv?'ふつうの色にもどす':'✦色ちがいで表示する')+'</button>':'')+(!cp&&m.shiny&&m.max&&['l','d','s','o','u'].includes(SP[m.sp].kind)&&!SP[m.sp].k5?'<button class="btn pswap" type="button" data-psv>'+(m.nv?'✦色ちがいに もどす':'ふつうの色で表示する')+'</button>':'')
     +(!cp&&dbl(m)?'<span class="dbl">✦ もう育てたことがある しゅるい：けいけんち2ばい</span>':'')+ogHTML()
     +(!cp&&u.mons.length>1?'<button class="btn pswap" type="button" data-pswap>パートナー交代（'+u.mons.length+'）</button>':'')+(cp?'<button type="button" class="pexp" data-pexp>くわしく ▼</button><div class="cprow">'+(u.mons.length>1?'<button class="btn cpb" type="button" data-pswap>⇄ 交代</button><button class="btn cpb" type="button" data-psub>'+subMons().map(sb=>'<img class="'+(shOn(sb)?shc(sb.sp):'')+'" src="'+monImg(sb)+'" alt="">').join('')+'なかま</button>':'')+'<button class="btn pgo" type="button" data-ht="um">うたもん ▶</button></div>':'')+(cp?subMons().map((sb,i)=>cpSub(sb,i)).join(''):'')+'</div>'+(cp?'':subHTML()); }
 function subHTML(){ const u=um(), list=subMons(); if(u.mons.length<2) return '';
@@ -3455,7 +3455,7 @@ $('#home').addEventListener('click',e=>{
   if(e.target.closest('[data-ptap]')){ partnerTap(); return; }
   if(e.target.closest('[data-pswap]')){ swapModal(false); return; }
   if(e.target.closest('[data-psub]')){ swapModal(true); return; }
-  if(e.target.closest('[data-psv]')){ const m=actMon(); if(m){ m.sv=!m.sv; save(); renderPartner(); pAct(); snd('ok'); } return; }
+  if(e.target.closest('[data-psv]')){ const m=actMon(); if(m){ if(m.shiny) m.nv=!m.nv; else m.sv=!m.sv; save(); renderPartner(); pAct(); snd('ok'); } return; }
   const rg=e.target.closest('[data-rgo]'); if(rg){ const c=CM[rg.dataset.c], v=rg.dataset.rgo, ura=!!rg.dataset.ura; snd('flip'); if(v==='mprac') startPrac(c,false,missArr(c.k,false).slice()); else if(v==='test'){ startTest(c,ura); const b=$('[data-start="rest"]')||$('[data-start="all"]'); if(b) b.click(); } else if(v==='ta') startTA(c,false); else if(v==='kima') startKima(c); return; }
   const g=e.target.closest('[data-go]'); if(g){ const c=g.dataset.c==='mix'?MIX:CM[g.dataset.c], ura=!!g.dataset.ura; const go=g.dataset.go; if(go==='prac') startPrac(c,ura); else if(go==='test') startTest(c,ura); else if(go==='mprac') startPrac(c,ura,missArr(c.k,ura).slice()); else if(go==='mtest') startTest(c,ura,missArr(c.k,ura).slice()); else if(go==='yomi') startYomi(c); else startTA(c,ura); return; }
   const f=e.target.closest('[data-flip]'); if(f){ const k=f.dataset.flip; if(st.m[k].length<20) return; st.flip=st.flip||{}; st.flip[k]=!st.flip[k]; save(); f.classList.toggle('fl',st.flip[k]); snd('flip'); setTimeout(renderPreview,650); return; }
@@ -4017,11 +4017,11 @@ const P7SH={
  D_momo:{rules:[P7R(275,40,160,175,0.5,1.1),P7R(330,25,48,40,0.6,1.1)]},
  D_midori:{rules:[P7R(120,45,285,260,0.5,1.2)]},
  D_daidai:{rules:[P7R(280,35,190,220,0.5,1.2),P7R(25,20,330,310,0.6,1.2)]},
- sec1:{night:232},
- sec2:{rules:[P7R(45,20,340,315,0.7,1.1)],gold:340,white:[345,0.06]},
+ sec1:{rules:[P7R(0,180,250,250,0.5,1.15)]},
+ sec2:{white:[42,0.38],rules:[P7R(45,20,30,25,0.7,1.15)]},
  sec3:{rules:[P7R(275,40,0,340,0.5,1.25)]},
- kishin:{night:228,rules:[P7R(0,15,45,40,0.5,1.0)]},
- hyou:{invert:true,rules:[P7R(255,40,190,210,0.5,1.2)]},
+ kishin:{rules:[P7R(0,180,250,250,0.5,1.15),P7R(0,0,45,40,0.5,1.0)]},
+ hyou:{gold:'silver',rules:[P7R(255,40,350,345,0.5,1.2)]},
  haya:{rules:[P7R(200,35,350,330,0.6,1.15)]},
  kokuryu:{rules:[P7R(285,55,25,355,0.5,1.3)]},
  megami:{rules:[P7R(230,45,335,320,0.7,1.35,1),P7R(285,30,350,330,0.6,1.3,1),P7R(170,30,30,20,0.6,1.2,1),P7R(50,8,345,335,0.6,1.15,1)],white:[340,0.16],wskin:true,gold:'rose'},
@@ -4030,7 +4030,17 @@ const P7CUTE=new Set(['egg','baby','youth_cute','adult_beauty','legegg','leg1'])
 const P7K={}; Object.keys(SP).forEach(sp=>{ spKeys(sp).forEach(k=>{ P7K[SP[sp].pre+'_'+k]={sp,k}; }); });
 let P7REV=null; function p7Rev(){ if(!P7REV){ P7REV=new Map(); Object.keys(P7K).forEach(key=>{ if(UMIMG[key]) P7REV.set(UMIMG[key],key); }); } return P7REV; }
 const p7m=(a,n)=>((a%n)+n)%n, p7hd=(a,b)=>p7m(a-b+180,360)-180, p7c=x=>x<0?0:x>1?1:x;
-function p7Pix(d,cfg){
+function p7HSV(H,S,V){ const c=V*S, x=c*(1-Math.abs(p7m(H/60,2)-1)), m=V-c, k=Math.floor(p7m(H,360)/60)%6; return [([c,x,0,0,x,c][k]+m)*255,([x,c,c,x,0,0][k]+m)*255,([0,0,x,c,c,x][k]+m)*255]; }
+/* 黒っぽい所・白っぽい所を まとめて かえる ための「なめらかな さいど」（となりの マスと ならす） */
+function p7SatMap(d,W,KH){ const n=d.length>>2, a=new Float32Array(n);
+  for(let p=0,i=0;p<n;p++,i+=4){ const r=d[i],g=d[i+1],b=d[i+2], mx=Math.max(r,g,b), mn=Math.min(r,g,b), dl=mx-mn, s=mx>0?dl/mx:0, v=mx/255; let h=0; if(dl>0){ h=mx===r?p7m((g-b)/dl,6):mx===g?(b-r)/dl+2:(r-g)/dl+4; h*=60; } a[p]=d[i+3]===0?0:(KH&&s>0.22&&v>0.13&&Math.abs(p7hd(h,KH))<40)?1:s*p7c((v-0.08)/0.14); }
+  if(!W) return a; const H=(n/W)|0, R=2, t=new Float32Array(n);
+  for(let y=0;y<H;y++){ let acc=0,cnt=0; for(let x=-R;x<W;x++){ if(x+R<W){ acc+=a[y*W+x+R]; cnt++; } if(x-R-1>=0){ acc-=a[y*W+x-R-1]; cnt--; } if(x>=0) t[y*W+x]=acc/cnt; } }
+  const o=new Float32Array(n);
+  for(let x=0;x<W;x++){ let acc=0,cnt=0; for(let y=-R;y<H;y++){ if(y+R<H){ acc+=t[(y+R)*W+x]; cnt++; } if(y-R-1>=0){ acc-=t[(y-R-1)*W+x]; cnt--; } if(y>=0) o[y*W+x]=acc/cnt; } }
+  return o; }
+function p7Pix(d,cfg,W){
+  const SM=(cfg.night||cfg.invert)?p7SatMap(d,W,cfg.keepH||0):null;
   for(let i=0;i<d.length;i+=4){ if(d[i+3]===0) continue;
     const r=d[i]/255,g=d[i+1]/255,b=d[i+2]/255, mx=Math.max(r,g,b), mn=Math.min(r,g,b), dl=mx-mn;
     let h=0; if(dl>1e-6){ h=mx===r?p7m((g-b)/dl,6):mx===g?(b-r)/dl+2:(r-g)/dl+4; h*=60; }
@@ -4044,15 +4054,17 @@ function p7Pix(d,cfg){
         const tg=v>=thr?dlt:(ddk==null?dlt:ddk); if(w>0.5) H=p7m(tg+dh*0.4,360); S=p7c(S*(1-w)+p7c(s*sat)*w); V=V*(1-w)+p7c(v*val)*w; }
       if(gold){ if(cfg.gold==='silver'){ H=215; S=s*0.12; V=p7c(v*1.12+0.04); } else if(cfg.gold==='rose'){ H=p7m(12+(h-45)*0.3,360); S=p7c(s*0.75); V=p7c(v*0.98); } else if(cfg.gold==='enji'){ H=348; S=p7c(s*0.95); V=v*0.72; } else if(typeof cfg.gold==='number'){ H=cfg.gold; S=p7c(s*1.05); } }
       if(cfg.white){ const lw=p7c(1-s/0.2)*(v>0.7?1:0)*((cfg.wskin&&h>=5&&h<=48&&s>0.05)?0:1); if(lw>0.3) H=cfg.white[0]; S=S*(1-lw)+Math.max(S,cfg.white[1])*lw; }
-      if(cfg.night){ const w=p7c(1-se/0.25)*(gold?0:1); V=V*(1-w)+(0.14+v*0.32)*w; if(w>0.5) H=cfg.night; S=S*(1-w)+p7c(s+0.4)*w; }
-      if(cfg.invert){ const w=p7c(1-se/0.55)*(gold?0:1); V=V*(1-w)+(0.97-v*0.42)*w; S=S*(1-w)+0.05*w; if(w>0.5) H=225; } }
+      if(cfg.night||cfg.invert){ const sm=SM?SM[i>>2]:se; let o=p7HSV(H,S,V);
+        if(cfg.night){ const w=p7c((0.3-sm)/0.1)*(gold?0:1); if(w>0){ const t=p7HSV(cfg.night,cfg.nS==null?0.48:cfg.nS,(cfg.nV0==null?0.15:cfg.nV0)+v*(cfg.nV1==null?0.32:cfg.nV1)); o=[o[0]+(t[0]-o[0])*w,o[1]+(t[1]-o[1])*w,o[2]+(t[2]-o[2])*w]; } }
+        if(cfg.invert){ const w=p7c((0.4-sm)/0.12)*(gold?0:1); if(w>0){ const t=p7HSV(cfg.iH==null?225:cfg.iH,cfg.iS==null?0.06:cfg.iS,p7c((cfg.iV0==null?0.97:cfg.iV0)-v*(cfg.iV1==null?0.8:cfg.iV1))); o=[o[0]+(t[0]-o[0])*w,o[1]+(t[1]-o[1])*w,o[2]+(t[2]-o[2])*w]; } }
+        d[i]=Math.round(o[0]); d[i+1]=Math.round(o[1]); d[i+2]=Math.round(o[2]); continue; } }
     const c=V*S, x=c*(1-Math.abs(p7m(H/60,2)-1)), m=V-c, k=Math.floor(H/60)%6;
     const rr=[c,x,0,0,x,c][k], gg=[x,c,c,x,0,0][k], bb=[0,0,x,c,c,x][k];
     d[i]=Math.round((rr+m)*255); d[i+1]=Math.round((gg+m)*255); d[i+2]=Math.round((bb+m)*255); } }
 const P7CACHE=new Map();
 function p7Shiny(key,crop){ if(P13SH[key]) return Promise.resolve(P13SH[key]); const id=key+(crop?'|c':''); if(P7CACHE.has(id)) return P7CACHE.get(id);
   const pr=new Promise((res,rej)=>{ const info=P7K[key]; if(!info||!UMIMG[key]){ rej('nokey'); return; } const base=P7SH[info.sp]; const cfg=base.cute?(P7CUTE.has(info.k)?base.cute:base.cool):base;
-    const im=new Image(); let cv=null; const cv0=()=>{ try{ if(cv) cv.width=cv.height=0; }catch(e){} }; im.onload=()=>{ try{ const W=im.naturalWidth,H=im.naturalHeight; cv=document.createElement('canvas'); cv.width=W; cv.height=H; const x=cv.getContext('2d'); x.drawImage(im,0,0); const id2=x.getImageData(0,0,W,H); p7Pix(id2.data,cfg); x.putImageData(id2,0,0);
+    const im=new Image(); let cv=null; const cv0=()=>{ try{ if(cv) cv.width=cv.height=0; }catch(e){} }; im.onload=()=>{ try{ const W=im.naturalWidth,H=im.naturalHeight; cv=document.createElement('canvas'); cv.width=W; cv.height=H; const x=cv.getContext('2d'); x.drawImage(im,0,0); const id2=x.getImageData(0,0,W,H); p7Pix(id2.data,cfg,W); x.putImageData(id2,0,0);
         if(crop){ const d=id2.data; let a=W,b=H,e=0,f=0; for(let y=0;y<H;y+=2) for(let X=0;X<W;X+=2){ if(d[(y*W+X)*4+3]>40){ if(X<a)a=X; if(X>e)e=X; if(y<b)b=y; if(y>f)f=y; } }
           if(e>a&&!(e-a>W*0.97&&f-b>H*0.97)){ const w=e-a+1,h=f-b+1,sz=Math.max(w,h), o=document.createElement('canvas'); o.width=sz; o.height=sz; o.getContext('2d').drawImage(cv,a,b,w,h,(sz-w)/2,(sz-h)/2,w,h); const u=o.toDataURL(); o.width=o.height=0; cv.width=cv.height=0; res(u); return; } }
         const u=cv.toDataURL(); cv.width=cv.height=0; res(u); }catch(err){ cv0(); P7CACHE.delete(id); rej(err); } }; im.onerror=e=>{ P7CACHE.delete(id); rej(e); }; im.src=UMIMG[key]; });
@@ -4621,7 +4633,7 @@ function p17Start(ura){ if(!p17Open()){ p17LockModal(); return; } startTA(HYA,!!
     $('#aStage').innerHTML='<div class="startbox p17sb">'+(P17IMG.banner?'<div class="p17ban" style="background-image:url('+P17IMG.banner+')"><b>百首タイムアタック'+(A.ura?'（裏）':'（表）')+'</b></div>':'')
       +'<p style="font-size:1.1rem;font-weight:700;margin:0">'+(A.ura?'100首の中から 20まい。下の句を見て、合う上の句のはじめを4つからえらぼう':'100首の中から 20まい。上の句のはじめを見て、合う下の句を4つからえらぼう')+'</p>'
       +'<p class="sub">どの色の札が出るか わからないよ。まちがえると＋5秒。正解するまで 次に すすめません。</p>'
-      +'<div class="p17xp"><b>⚡ けいけんち どうじょうで いちばん！</b><span>ゴール <em>＋100</em></span><span>35秒切り <em>＋200</em></span><span>30秒切り <em>＋300</em></span><span>自己ベスト更新 <em>さらに＋30</em></span></div>'
+      +'<div class="p17xp"><b>⚡ けいけんちも コインも どうじょうで いちばん！</b><span>ゴール <em>＋100</em><small>コイン＋133</small></span><span>35秒切り <em>＋200</em><small>コイン＋266</small></span><span>30秒切り <em>＋300</em><small>コイン＋400</small></span><span>自己ベスト更新 <em>さらに＋30</em><small>コイン さらに＋60</small></span></div>'
       +'<div class="rows"><span>自己ベスト '+fmtT(b)+'</span></div><p class="p17nx">'+p17NextTxt(A.ura)+'</p>'
       +'<button class="show" type="button" id="taGo">スタート</button></div>'; }; }
 function p17NextTxt(ura){ const b=p17S()[ura?'u':'t'], sp=ura?'omyoW':'omyoB', nm=ura?'陰':'陽';
@@ -4630,14 +4642,15 @@ function p17NextTxt(ura){ const b=p17S()[ura?'u':'t'], sp=ura?'omyoW':'omyoB', n
 function p17Finish(){ stopClock(); const time=Math.round(elapsed()*10)/10; $('#aClock').textContent=time.toFixed(1);
   const H=p17S(), ura=A.ura, key=ura?'u':'t', prev=H[key], rec=prev==null||time<prev; if(rec) H[key]=time;
   H['n'+key]=(H['n'+key]||0)+1; st.taN=(st.taN||0)+1; bump(ura?td().uta:td().ta,'hya'); markActive();
-  const base=p17XP(time), plus=rec&&prev!=null?30:0; addXP(base+plus); save();
+  const base=p17XP(time), plus=rec&&prev!=null?30:0; addXP(base+plus);
+  const cbon=(time<30?300:time<35?200:100)+(rec&&prev!=null?50:0), off=(typeof rewardOff==='function'&&rewardOff()); if(!off) st.coin=(st.coin||0)+cbon; const cget=off?0:Math.floor((base+plus)/3)+cbon; save();
   if(rec) snd('up'); else snd('ok');
   const lab=time<30?'⚡ 30秒切り！':time<35?'⚡ 35秒切り！':'ゴール！';
   $('#aStage').innerHTML='<div class="result p17res"><p style="margin:0;font-weight:700">'+lab+'</p><div class="big">'+fmtT(time)+'</div>'
     +'<div class="rows">'+(A.pen?'<span>ペナルティ ＋'+A.pen+'秒こみ</span>':'<span>ノーミス！</span>')+'<span>自己ベスト '+fmtT(H[key])+'</span></div>'
-    +'<div class="p17get"><b>けいけんち ＋'+(base+plus)+'</b><span>どうじょうで いちばん 多い けいけんち！</span></div>'
+    +'<div class="p17get"><b>けいけんち ＋'+(base+plus)+'</b>'+(cget?'<b class="p17coin"><i class="cicon">う</i> うたコイン ＋'+cget+'</b>':'')+'<span>どうじょうで いちばん 多い けいけんちと コイン！</span></div>'
     +(rec?'<div class="levelup"><b style="font-size:1.4rem">'+(prev==null?'はじめての記録！':'自己ベスト更新！')+'</b>'+(prev!=null?'<span class="sub">'+fmtT(prev)+' → '+fmtT(time)+'</span>':'')+'</div>':'')
-    +'<p class="sub">'+(time<30?'つぎは もっと はやく…！ 何回やっても けいけんちが もらえるよ':time<35?'30秒を切ると ＋300！':'35秒を切ると ＋200、30秒を切ると ＋300！')+'</p>'
+    +'<p class="sub">'+(time<30?'つぎは もっと はやく…！ 何回やっても けいけんちと コインが もらえるよ':time<35?'30秒を切ると ＋300！':'35秒を切ると ＋200、30秒を切ると ＋300！')+'</p>'
     +'<div class="btns" style="width:100%"><button class="btn" type="button" id="taAgain">もう一回</button><button class="btn fill" type="button" id="taHome">もどる</button></div></div>';
   try{ rwShow('#aStage',A); }catch(e){}
   try{ checkMission(); checkTitles(); flushRivalNews(); checkEggs(); }catch(e){} }
@@ -4650,7 +4663,7 @@ function p17Dots(ura){ return '<div class="p17dr"><b>'+(ura?'裏':'表')+'</b>'+
 /* トップの 入口 */
 function p17TopHTML(){ const open=p17Open(), H=p17S();
   return '<div class="p17top'+(open?'':' lock')+'" style="'+(P17IMG.banner?'background-image:url('+P17IMG.banner+')':'')+'"><div class="p17in">'
-    +'<span class="p17rib">⚡ けいけんち いちばん！ 最大 ＋330</span><b class="p17ttl">百首タイムアタック</b>'
+    +'<span class="p17rib">⚡ けいけんちも コインも いちばん！ コイン 最大 ＋460</span><b class="p17ttl">百首タイムアタック</b>'
     +(open?'<span class="p17sub">100首の中から 20まい。何回でも けいけんちが もらえる！</span><div class="p17btns"><button type="button" class="p17go" data-p17go="0"><b>表</b><small>ベスト '+fmtT(H.t)+'</small></button><button type="button" class="p17go ura" data-p17go="1"><b>裏</b><small>ベスト '+fmtT(H.u)+'</small></button></div>'
       :'<span class="p17sub">🔒 ひらくと、けいけんちが いちばん もらえる！<br>表と裏の タイムアタックで 5色ぜんぶ '+TD_T+'秒切り（'+p17Left()+'）</span><button type="button" class="p17go lockb" data-p17lock><b>ひらく 条件を 見る</b></button>')
     +'</div></div>'; }
@@ -5472,6 +5485,8 @@ img.shiny[data-p7="1"],img.goldsh[data-p7="1"]{filter:drop-shadow(0 0 6px rgba(2
 .p17go.lockb{background:#fffaf0;border-color:#c99a0e;color:#3d2700}
 .p17go:active{transform:translateY(3px);box-shadow:none}
 .p17sb{gap:10px}
+.p17coin{display:inline-flex;align-items:center;gap:4px;color:#7a4a00;font-size:1.15rem}
+.p17xp small{display:block;font-size:.78rem;font-weight:700;color:#7a4a00}
 .p17ban{width:100%;aspect-ratio:16/7;border-radius:14px;background:center/cover no-repeat;border:3px solid #c99a0e;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
 .p17ban b{background:rgba(20,10,30,.82);color:#fff;font-size:1.25rem;font-weight:900;padding:6px 16px;border-radius:12px 12px 0 0}
 .p17ban.sm{aspect-ratio:16/8;align-items:center;filter:saturate(.7) brightness(.75)}
